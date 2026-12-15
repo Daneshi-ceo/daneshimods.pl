@@ -1,807 +1,538 @@
+
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-theme="ender">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Daneshi Mods</title>
+<title>Daneshi Mods – Mody, texturepacki i overlaye do Minecraft PvP</title>
+<meta name="description" content="Daneshi Mods – paczki modów, texturepacki i overlaye do Minecraft PvP. Pobieranie jednym kliknięciem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* =====================================================
+   MOTYWY KOLORYSTYCZNE  (zmieniane atrybutem data-theme)
+   ===================================================== */
+:root{
+  --bg:#0d0b1a; --bg2:#151230; --card:#1a1738; --card2:#221e48;
+  --text:#f1efff; --muted:#a9a4d0; --line:rgba(255,255,255,.09);
+  --accent:#a855f7; --accent2:#22d3ee; --glow:rgba(168,85,247,.35);
+  --radius:18px;
 }
+[data-theme="nether"]{--bg:#150808;--bg2:#220c0c;--card:#2a1010;--card2:#371616;--text:#fff1ec;--muted:#d1a49a;--accent:#ff5a36;--accent2:#ffb300;--glow:rgba(255,90,54,.38)}
+[data-theme="diamond"]{--bg:#06141a;--bg2:#0a2029;--card:#0d2a35;--card2:#123846;--text:#e9fbff;--muted:#8fc4d1;--accent:#22d3ee;--accent2:#34f5c5;--glow:rgba(34,211,238,.35)}
+[data-theme="emerald"]{--bg:#07140b;--bg2:#0c2112;--card:#102c19;--card2:#173b22;--text:#ecfff2;--muted:#94c9a4;--accent:#2ecc71;--accent2:#c6f432;--glow:rgba(46,204,113,.35)}
+[data-theme="gold"]{--bg:#17120a;--bg2:#241b0c;--card:#2d2310;--card2:#3b2e16;--text:#fff8e6;--muted:#d1bd8e;--accent:#fbbf24;--accent2:#fb7185;--glow:rgba(251,191,36,.33)}
+[data-theme="light"]{--bg:#f4f5fb;--bg2:#e9ebf7;--card:#ffffff;--card2:#f0f1fa;--text:#17172b;--muted:#5d5f82;--line:rgba(0,0,0,.09);--accent:#6d4aff;--accent2:#00a3c4;--glow:rgba(109,74,255,.25)}
 
-body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #08090d;
-    color: #fff;
+/* Motyw świąteczny nadpisuje kolory akcentów (włączany przełącznikiem) */
+html.xmas{--accent:#e63946;--accent2:#2ecc71;--glow:rgba(230,57,70,.4)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:'Fredoka',system-ui,sans-serif;font-weight:500;background:var(--bg);color:var(--text);line-height:1.6;min-height:100vh;overflow-x:hidden;transition:background .4s,color .4s}
+body::before{content:"";position:fixed;inset:0;z-index:-2;
+  background:
+   radial-gradient(900px 500px at 15% -10%,var(--glow),transparent 60%),
+   radial-gradient(700px 500px at 100% 10%,color-mix(in srgb,var(--accent2) 22%,transparent),transparent 60%),
+   var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:48px 48px;mask-image:linear-gradient(#000,transparent 70%);-webkit-mask-image:linear-gradient(#000,transparent 70%)}
+a{color:inherit;text-decoration:none}
+.container{width:min(1180px,92%);margin-inline:auto}
+
+/* ---------- HEADER ---------- */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{font-family:'Fredoka',sans-serif;font-weight:700;font-size:22px;letter-spacing:.5px;display:flex;align-items:center;gap:10px;position:relative}
+.logo .cube{width:26px;height:26px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 0 18px var(--glow);display:grid;place-items:center;font-size:14px}
+.logo .hat{display:none;position:absolute;left:-6px;top:-14px;font-size:20px;transform:rotate(-18deg)}
+html.xmas .logo .hat{display:block}
+nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav button{padding:9px 14px;border-radius:10px;border:1px solid transparent;background:transparent;font:600 15px 'Fredoka',sans-serif;color:var(--muted);cursor:pointer;transition:.2s}
+nav button:hover,nav button.active{background:var(--card);color:var(--text);border-color:var(--line)}
+.tab{display:none}.tab.active{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.controls{display:flex;gap:10px;align-items:center}
+
+/* przełącznik motywu świątecznego */
+.switch{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:13px;font-weight:500;user-select:none;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.switch input{display:none}
+.track{width:40px;height:22px;border-radius:999px;background:var(--card2);position:relative;transition:.25s;border:1px solid var(--line)}
+.track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.switch input:checked + .track{background:linear-gradient(90deg,#e63946,#2ecc71)}
+.switch input:checked + .track::after{transform:translateX(18px)}
+
+/* wybór motywów */
+.themes{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.themes span{font-size:12px;color:var(--muted);margin-right:2px}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:.2s;padding:0}
+.dot:hover{transform:scale(1.18)}
+.dot.active{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 10px var(--glow)}
+
+/* ---------- HERO ---------- */
+.hero{padding:90px 0 60px;text-align:center;position:relative}
+.badge{display:inline-flex;gap:8px;align-items:center;padding:7px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--muted);margin-bottom:26px}
+.badge b{color:var(--accent2)}
+.xmas-banner{display:none;margin:0 auto 22px;padding:10px 18px;border-radius:14px;max-width:560px;font-weight:600;font-size:14px;
+  background:linear-gradient(90deg,rgba(230,57,70,.18),rgba(46,204,113,.18));border:1px dashed rgba(255,255,255,.3)}
+html.xmas .xmas-banner{display:block}
+h1{font-family:'Fredoka',sans-serif;font-weight:700;font-size:clamp(44px,9vw,96px);line-height:1.05;letter-spacing:1px;margin-bottom:22px}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px var(--glow))}
+.hero p.lead{max-width:680px;margin:0 auto 34px;color:var(--muted);font-size:clamp(15px,2vw,18px)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 26px;border-radius:14px;border:0;cursor:pointer;font:600 15px 'Fredoka',sans-serif;color:#fff;
+  background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--accent2)));box-shadow:0 8px 28px var(--glow);transition:.2s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.btn.ghost{background:var(--card);color:var(--text);box-shadow:none;border:1px solid var(--line)}
+.btn.discord{background:linear-gradient(135deg,#5865F2,#7983f5);box-shadow:0 8px 28px rgba(88,101,242,.45);color:#fff}
+.btn.discord.small{padding:8px 16px;border-radius:999px;font-size:14px;box-shadow:0 4px 16px rgba(88,101,242,.4)}
+.dc-banner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:34px;border-radius:24px;
+  background:linear-gradient(135deg,rgba(88,101,242,.28),rgba(121,131,245,.1));border:1px solid rgba(88,101,242,.5)}
+.dc-banner h2{font-size:clamp(26px,4vw,36px);font-weight:700;margin-bottom:6px}
+.dc-banner p{color:var(--muted);max-width:560px;font-size:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:56px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stat strong{display:block;font-family:'Fredoka',sans-serif;font-weight:700;font-size:32px;color:var(--accent2);margin-bottom:8px}
+.stat span{color:var(--muted);font-size:13px}
+
+/* ---------- WYSZUKIWARKA ---------- */
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:20px 0 6px}
+.search{flex:1;min-width:230px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font:500 15px 'Fredoka',sans-serif;padding:14px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:10px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--muted);font:500 14px 'Fredoka',sans-serif;cursor:pointer;transition:.2s}
+.chip:hover{color:var(--text)}
+.chip.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+
+/* ---------- SEKCJE ---------- */
+section{padding:56px 0}
+.sec-head{margin-bottom:28px}
+.sec-head .kicker{font-family:'Fredoka',sans-serif;font-weight:600;font-size:14px;color:var(--accent2);letter-spacing:2px}
+.sec-head h2{font-weight:700;font-size:clamp(30px,4.5vw,44px);margin:10px 0 8px}
+.sec-head p{color:var(--muted);max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+
+/* ---------- KARTY ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;transition:.28s;position:relative}
+.card:hover{transform:translateY(-6px);border-color:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 18px 44px var(--glow)}
+.thumb{aspect-ratio:16/9;position:relative;overflow:hidden;background:var(--card2)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .thumb img{transform:scale(1.07)}
+.ph{width:100%;height:100%;display:grid;place-items:center;font-size:54px;position:relative;
+  background-image:linear-gradient(rgba(0,0,0,.18) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.18) 2px,transparent 2px);background-size:24px 24px}
+.ph em{position:absolute;bottom:10px;left:14px;font:600 13px 'Fredoka',sans-serif;opacity:.85;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.num{position:absolute;top:12px;left:12px;z-index:2;font:600 13px 'Fredoka',sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:7px 9px;border-radius:8px;backdrop-filter:blur(6px)}
+.card .body{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);letter-spacing:.4px}
+.tag.v{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:var(--accent2)}
+.card h3{font-weight:700;font-size:23px;line-height:1.25}
+.card p{color:var(--muted);font-size:15.5px}
+.feat{list-style:none;display:grid;gap:5px;font-size:13.5px;color:var(--text);opacity:.92}
+.feat li::before{content:"▸ ";color:var(--accent2)}
+.actions{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:6px}
+.actions .btn{flex:1;padding:12px 16px}
+.alt{font-size:12.5px;color:var(--muted);padding:10px;border-radius:10px;border:1px solid var(--line);white-space:nowrap}
+.alt:hover{color:var(--text);background:var(--card2)}
+.btn.busy{opacity:.7;pointer-events:none}
+.empty{display:none;text-align:center;color:var(--muted);padding:50px 0}
+
+/* ---------- INSTRUKCJE / FAQ ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative}
+.step::before{counter-increment:s;content:counter(s);font:700 26px 'Fredoka',sans-serif;color:var(--accent);display:block;margin-bottom:14px}
+.step h4{margin-bottom:6px;font-size:17px}.step p{color:var(--muted);font-size:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:12px}
+details summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details summary::after{content:"+";color:var(--accent);font-size:20px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;font-size:14.5px}
+
+footer{border-top:1px solid var(--line);padding:34px 0 50px;text-align:center;color:var(--muted);font-size:14px;margin-top:30px}
+footer strong{font-family:'Fredoka',sans-serif;font-weight:700;font-size:20px;color:var(--text)}
+
+/* ---------- TOAST ---------- */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);background:var(--card2);color:var(--text);border:1px solid var(--accent);padding:13px 22px;border-radius:14px;
+  box-shadow:0 12px 40px rgba(0,0,0,.45);z-index:200;transition:.35s;font-size:14px;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+
+/* ---------- ŚWIĄTECZNE EFEKTY ---------- */
+#snow{position:fixed;inset:0;pointer-events:none;z-index:40;display:none}
+html.xmas #snow{display:block}
+#lights{position:fixed;top:0;left:0;right:0;height:36px;pointer-events:none;z-index:60;display:none;overflow:hidden}
+html.xmas #lights{display:block}
+#lights::before{content:"";position:absolute;top:6px;left:-5%;right:-5%;height:22px;border-bottom:2px solid #1b1b1b;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.8}
+.bulb{position:absolute;top:8px;width:10px;height:15px;border-radius:50% 50% 55% 55%;animation:tw 1.6s infinite ease-in-out}
+.bulb::before{content:"";position:absolute;top:-4px;left:2px;width:6px;height:5px;background:#333;border-radius:2px}
+@keyframes tw{0%,100%{opacity:1;filter:brightness(1.3) drop-shadow(0 0 7px currentColor)}50%{opacity:.35;filter:none}}
+html.xmas .bar{padding-top:32px}
+html.xmas .card::after{content:"";position:absolute;top:0;right:0;width:0;height:0}
+html.xmas .card:nth-child(odd):hover{box-shadow:0 18px 44px rgba(230,57,70,.4)}
+html.xmas .card:nth-child(even):hover{box-shadow:0 18px 44px rgba(46,204,113,.4)}
+html.xmas h1 .grad{background:linear-gradient(90deg,#ff4d5a,#fff,#34e07f);-webkit-background-clip:text;background-clip:text}
+html.xmas footer::before{content:"🎄 ❄️ 🎁 ⛄ 🎅 ❄️ 🎄";display:block;font-size:22px;margin-bottom:12px;letter-spacing:6px}
+
+@media (max-width:760px){
+  nav{order:3;width:100%;margin-left:0;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding-bottom:4px}
+  nav button{white-space:nowrap;padding:8px 12px;font-size:14px}
+  .controls{width:100%;justify-content:space-between;flex-wrap:wrap}
+  .hero{padding-top:60px}
+  .themes span{display:none}
 }
-
-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: rgba(8, 9, 13, 0.94);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid #242630;
-}
-
-nav {
-    max-width: 1200px;
-    margin: auto;
-    padding: 16px 25px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.logo {
-    font-size: 20px;
-    font-weight: 900;
-    letter-spacing: 1px;
-    white-space: nowrap;
-}
-
-.logo span {
-    color: #9b7cff;
-}
-
-.nav-links {
-    display: flex;
-    gap: 7px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-}
-
-.nav-links button {
-    background: transparent;
-    border: 1px solid transparent;
-    color: #a7aab4;
-    padding: 10px 15px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
-    transition: .2s;
-}
-
-.nav-links button:hover,
-.nav-links button.active {
-    color: white;
-    background: #15171e;
-    border-color: #2b2e38;
-}
-
-main {
-    max-width: 1200px;
-    margin: auto;
-    padding: 65px 25px;
-}
-
-.section {
-    display: none;
-    animation: fade .25s ease;
-}
-
-.section.active {
-    display: block;
-}
-
-@keyframes fade {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.hero {
-    text-align: center;
-    padding: 90px 20px;
-}
-
-.hero h1 {
-    font-size: clamp(45px, 8vw, 85px);
-    line-height: .95;
-    font-weight: 900;
-    letter-spacing: -4px;
-}
-
-.hero h1 span {
-    color: #9b7cff;
-}
-
-.hero p {
-    max-width: 650px;
-    margin: 25px auto;
-    color: #9296a2;
-    font-size: 17px;
-    line-height: 1.7;
-}
-
-.hero-button {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 13px 23px;
-    border-radius: 9px;
-    background: #9b7cff;
-    color: white;
-    text-decoration: none;
-    font-weight: 700;
-    transition: .2s;
-}
-
-.hero-button:hover {
-    background: #aa91ff;
-    transform: translateY(-2px);
-}
-
-.page-title {
-    font-size: 42px;
-    font-weight: 900;
-    margin-bottom: 8px;
-}
-
-.page-description {
-    color: #90949f;
-    margin-bottom: 35px;
-    line-height: 1.6;
-}
-
-.grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 18px;
-}
-
-.card {
-    position: relative;
-    overflow: hidden;
-    background: #101218;
-    border: 1px solid #262934;
-    border-radius: 14px;
-    padding: 24px;
-    transition: .25s;
-}
-
-.card:hover {
-    transform: translateY(-5px);
-    border-color: #414553;
-    box-shadow: 0 18px 40px rgba(0,0,0,.3);
-}
-
-.card::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 2px;
-    background: #9b7cff;
-    opacity: 0;
-    transition: .25s;
-}
-
-.card:hover::before {
-    opacity: 1;
-}
-
-.card-number {
-    color: #6f737e;
-    font-size: 11px;
-    font-weight: 800;
-    margin-bottom: 14px;
-}
-
-.card h3 {
-    font-size: 21px;
-    margin-bottom: 10px;
-}
-
-.card p {
-    color: #9296a1;
-    font-size: 14px;
-    line-height: 1.6;
-    min-height: 45px;
-}
-
-.tag {
-    display: inline-block;
-    margin-top: 17px;
-    padding: 6px 9px;
-    border-radius: 6px;
-    background: #191b22;
-    color: #aaaeb8;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.download {
-    display: block;
-    width: 100%;
-    text-align: center;
-    margin-top: 18px;
-    padding: 12px;
-    border-radius: 8px;
-    background: #9b7cff;
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 800;
-    transition: .2s;
-}
-
-.download:hover {
-    background: #aa91ff;
-    transform: translateY(-1px);
-}
-
-.info {
-    background: #101218;
-    border: 1px solid #262934;
-    border-radius: 14px;
-    padding: 25px;
-    color: #a3a7b2;
-    line-height: 1.8;
-}
-
-.info strong {
-    color: white;
-}
-
-footer {
-    text-align: center;
-    padding: 35px 20px;
-    border-top: 1px solid #20232b;
-    color: #666a74;
-    font-size: 13px;
-}
-
-@media (max-width: 700px) {
-    nav {
-        flex-direction: column;
-    }
-
-    .nav-links {
-        justify-content: center;
-    }
-
-    main {
-        padding: 45px 15px;
-    }
-
-    .hero {
-        padding: 55px 10px;
-    }
-
-    .hero h1 {
-        font-size: 50px;
-    }
-
-    .page-title {
-        font-size: 32px;
-    }
-}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 
 <body>
+<div id="lights" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
 
 <header>
-<nav>
-
-<div class="logo">
-    DANESHI <span>MODS</span>
-</div>
-
-<div class="nav-links">
-
-<button class="active" onclick="showSection('start', this)">
-    Start
-</button>
-
-<button onclick="showSection('mods', this)">
-    Mody
-</button>
-
-<button onclick="showSection('packs', this)">
-    Texturepacki
-</button>
-
-<button onclick="showSection('overlays', this)">
-    Overlaye
-</button>
-
-<button onclick="showSection('info', this)">
-    Informacje
-</button>
-
-</div>
-</nav>
+  <div class="container bar">
+    <a href="#" class="logo" data-go="start"><span class="hat">🎅</span><span class="cube">⛏</span>DANESHI MODS</a>
+    <nav id="tabs">
+      <button class="active" data-tab="start">Start</button><button data-tab="mods">Mody</button><button data-tab="packs">Texturepacki</button><button data-tab="overlays">Overlaye</button><button data-tab="info">Info</button>
+    </nav>
+    <div class="controls">
+      <div class="themes" role="group" aria-label="Wybór motywu kolorystycznego">
+                <button class="dot" data-theme="ender"   title="Ender"   style="background:linear-gradient(135deg,#a855f7,#22d3ee)"></button>
+        <button class="dot" data-theme="nether"  title="Nether"  style="background:linear-gradient(135deg,#ff5a36,#ffb300)"></button>
+        <button class="dot" data-theme="diamond" title="Diament" style="background:linear-gradient(135deg,#22d3ee,#34f5c5)"></button>
+        <button class="dot" data-theme="emerald" title="Szmaragd" style="background:linear-gradient(135deg,#2ecc71,#c6f432)"></button>
+        <button class="dot" data-theme="gold"    title="Złoto"   style="background:linear-gradient(135deg,#fbbf24,#fb7185)"></button>
+        <button class="dot" data-theme="light"   title="Jasny"   style="background:linear-gradient(135deg,#ffffff,#6d4aff)"></button>
+      </div>
+      <a class="btn discord small" href="https://discord.gg/jK2cMzbD3d" target="_blank" rel="noopener">💬 Discord</a>
+      <label class="switch" title="Włącz / wyłącz motyw świąteczny">
+        <input type="checkbox" id="xmasToggle"><span class="track"></span><span>🎄 Święta</span>
+      </label>
+    </div>
+  </div>
 </header>
 
 <main>
-
-<!-- ================= START ================= -->
-
-<section id="start" class="section active">
-
-<div class="hero">
-
-<h1>
-    DANESHI<br>
-    <span>MODS</span>
-</h1>
-
-<p>
-    Modyfikacje, texturepacki oraz overlaye
-    do Minecraft PvP.
-</p>
-
-<a href="#" class="hero-button"
-onclick="showSection('mods'); return false;">
-    PRZEGLĄDAJ MODY I TXT
-</a>
-
-</div>
-</section>
-
-
-<!-- ================= MODY ================= -->
-
-<section id="mods" class="section">
-
-<h2 class="page-title">Mody</h2>
-
-<p class="page-description">
-    Modyfikacje do Minecraft PvP
-</p>
-
-<div class="grid">
-
-<!-- 01 -->
-
-<div class="card">
-
-<div class="card-number">01 / MOD</div>
-
-<h3>Mody 1.21.1</h3>
-
-<p>
-    Paczka modyfikacji przygotowana
-    do Minecraft 1.21.1.
-</p>
-
-<span class="tag">ZIP · 1.21.1</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/orbys9f2gw8q55z/Mody_1.21.1.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
+<!-- ======================= START ======================= -->
+<div class="container hero tab active" data-tab="start" id="start">
+  <div class="xmas-banner" id="xmasBanner">🎁 Wesołych Świąt od Daneshi Mods! <span id="daysLeft"></span></div>
+  <div class="badge">⚔️ Minecraft PvP · <b id="countAll">0</b> plików do pobrania · bez reklam</div>
+  <h1>DANESHI<br><span class="grad">MODS</span></h1>
+  <p class="lead">Sprawdzone paczki modyfikacji, texturepacki znanych graczy PvP i małe overlaye, które dają przewagę w walce. Kliknij <b>Pobierz</b> i plik ściąga się od razu – bez przekierowań i bez zbędnych kliknięć.</p>
+  <div class="cta">
+    <a href="#" class="btn" data-go="mods">⬇ Przeglądaj pliki</a>
+    <a href="#" class="btn ghost" data-go="info">📖 Jak zainstalować?</a>
+    <a href="https://discord.gg/jK2cMzbD3d" target="_blank" rel="noopener" class="btn discord">💬 Dołącz na Discord</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong data-count="mods">0</strong><span>Paczki modów</span></div>
+    <div class="stat"><strong data-count="packs">0</strong><span>Texturepacków</span></div>
+    <div class="stat"><strong data-count="overlays">0</strong><span>Overlayów</span></div>
+    <div class="stat"><strong>1.21+</strong><span>Wersje Minecrafta</span></div>
+  </div>
 
 </div>
 
+<!-- ======================= LISTY ======================= -->
+<div class="container">
+  <section id="mody" class="tab" data-tab="mods" data-cat="mods">
+    <div class="sec-head"><div class="kicker">01 // MODY</div><h2>Modyfikacje do Minecraft PvP</h2>
+      <p>Gotowe paczki modów dopasowane do konkretnych wersji gry. Wystarczy pobrać, rozpakować i wrzucić do folderu <code>mods</code>.</p></div>
+    <div class="grid"></div>
+  </section>
 
-<!-- 02 -->
+  <section id="txt" class="tab" data-tab="packs" data-cat="packs">
+    <div class="sec-head"><div class="kicker">02 // TEXTUREPACKI</div><h2>Texturepacki PvP</h2>
+      <p>Paczki tekstur, na których grają najlepsi – od lekkich i czytelnych, po anarchiczne. Lepsza widoczność przedmiotów, mniej rozpraszaczy i wyższy FPS.</p></div>
+    <div class="grid"></div>
+  </section>
 
-<div class="card">
+  <section id="overlaye" class="tab" data-tab="overlays" data-cat="overlays">
+    <div class="sec-head"><div class="kicker">03 // OVERLAYE</div><h2>Overlaye i dodatki wizualne</h2>
+      <p>Małe paczki, które nakłada się na główny texturepack. Usuwają zbędne efekty albo zmieniają pojedyncze elementy gry – bez ruszania reszty tekstur.</p></div>
+    <div class="grid"></div>
+  </section>
 
-<div class="card-number">02 / MOD</div>
 
-<h3>Mody 1.21.11 v2</h3>
+  <!-- ======================= INSTRUKCJA ======================= -->
+  <section id="instrukcja" class="tab" data-tab="info">
+    <div class="sec-head"><div class="kicker">INFORMACJE // INSTALACJA</div><h2>Jak zainstalować pliki?</h2><p>Cztery proste kroki – niezależnie od tego, czy to mod, texturepack czy overlay.</p></div>
+    <div class="steps">
+      <div class="step"><h4>Pobierz plik</h4><p>Kliknij przycisk „Pobierz” przy wybranej paczce. Plik .zip zapisze się w folderze Pobrane.</p></div>
+      <div class="step"><h4>Otwórz folder gry</h4><p>Wciśnij <code>Win + R</code>, wpisz <code>%appdata%\.minecraft</code> i zatwierdź Enterem.</p></div>
+      <div class="step"><h4>Wrzuć do właściwego folderu</h4><p>Mody trafiają do <code>mods</code> (po rozpakowaniu), a texturepacki i overlaye – <b>bez rozpakowywania</b> – do <code>resourcepacks</code>.</p></div>
+      <div class="step"><h4>Włącz w grze</h4><p>Opcje → Paczki zasobów. Overlaye ustaw <b>nad</b> głównym texturepackiem, żeby miały priorytet.</p></div>
+    </div>
+  </section>
 
-<p>
-    Zaktualizowana paczka modyfikacji
-    do Minecraft 1.21.11.
-</p>
+  <section id="discord" class="tab" data-tab="info" style="padding-top:20px">
+    <div class="dc-banner">
+      <div>
+        <h2>💬 Dołącz do naszego Discorda!</h2>
+        <p>Nowe paczki, aktualizacje, pomoc z instalacją i rozmowy o Minecraft PvP – wszystko w jednym miejscu. Wpadnij i bądź na bieżąco.</p>
+      </div>
+      <a href="https://discord.gg/jK2cMzbD3d" target="_blank" rel="noopener" class="btn discord">Dołącz na Discord →</a>
+    </div>
+  </section>
 
-<span class="tag">ZIP · 1.21.11</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/tk5m38vfvfif8x3/mody_1.21.11_v2.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
+  <section id="faq" class="tab" data-tab="info">
+    <div class="sec-head"><div class="kicker">FAQ</div><h2>Najczęstsze pytania</h2></div>
+    <details><summary>Dlaczego pobieranie czasem otwiera nową kartę?</summary><p>Strona najpierw próbuje pobrać plik bezpośrednio z własnego serwera. Jeśli danego pliku jeszcze tam nie ma, przycisk automatycznie otwiera zewnętrzne źródło (MediaFire, CurseForge), żebyś zawsze mógł go ściągnąć.</p></details>
+    <details><summary>Który overlay ustawić wyżej na liście?</summary><p>W menu paczek zasobów wyższa pozycja oznacza wyższy priorytet. Overlaye ustawiaj nad głównym texturepackiem – wtedy nadpiszą tylko te elementy, które zmieniają.</p></details>
+    <details><summary>Czy mogę łączyć kilka texturepacków?</summary><p>Tak. Minecraft składa tekstury warstwami, więc możesz np. użyć Bare Bones jako bazy i dołożyć na wierzch Low Shield oraz No Block Particles.</p></details>
+    <details><summary>Mod nie startuje – co zrobić?</summary><p>Sprawdź, czy wersja paczki zgadza się z wersją gry (1.21.1 lub 1.21.11) oraz czy masz zainstalowany odpowiedni mod loader. Nie mieszaj plików z dwóch różnych paczek modów.</p></details>
+    <details><summary>Jak zgłosić nowy plik lub błąd?</summary><p>Lista jest regularnie aktualizowana. Jeśli któryś link nie działa albo brakuje ciekawej paczki, daj znać właścicielowi strony.</p></details>
+  </section>
 </div>
-
-</div>
-</section>
-
-
-<!-- ================= TEXTUREPACKI ================= -->
-
-<section id="packs" class="section">
-
-<h2 class="page-title">Texturepacki</h2>
-
-<p class="page-description">
-    Texturepacki do Minecraft PvP.
-</p>
-
-<div class="grid">
-
-<!-- 01 -->
-
-<div class="card">
-
-<div class="card-number">01 / TXT</div>
-
-<h3>Macias TxT</h3>
-
-<p>
-    Macias TxT który zawiera anarchiczne textury.
-</p>
-
-<span class="tag">ZIP</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/pjbxpfoqt6ie7qj/%C2%A7l%C2%A7cMacias_TxT.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 02 -->
-
-<div class="card">
-
-<div class="card-number">02 / TXT</div>
-
-<h3>Daneshi TxT</h3>
-
-<p>
-    Daneshi TxT zwykły txt z lekko zmienionymi texturami.
-</p>
-
-<span class="tag">ZIP</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/umyptn8gcgtdty7/%21%21_%C2%A7l%C2%A75Daneshi.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 03 -->
-
-<div class="card">
-
-<div class="card-number">03 / TXT</div>
-
-<h3>Coldified 200k</h3>
-
-<p>
-    Texturepack gracza będącego top 3 świata.
-</p>
-
-<span class="tag">MEDIAFIRE</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/xir5gn6e5uaznuz/coldified_200k_1.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 04 -->
-
-<div class="card">
-
-<div class="card-number">04 / TXT</div>
-
-<h3>Janek Pack Guwno</h3>
-
-<p>
-    Texturepack naszego polaka będącego top 5 świata w Minecraft PvP.
-</p>
-
-<span class="tag">ZIP</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/osoi6gfxqay147h/janek_pack_guwno.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 05 -->
-
-<div class="card">
-
-<div class="card-number">05 / TXT</div>
-
-<h3>Bare Bones</h3>
-
-<p>
-    Bare Bones texturepack do Minecraft.
-</p>
-
-<span class="tag">MEDIAFIRE</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/aqj7zftazjmjb08/Bare_Bones_1.21.11.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 06 -->
-
-<div class="card">
-
-<div class="card-number">06 / TXT</div>
-
-<h3>Swight x Default</h3>
-
-<p>
-    Swight x Default texturepack.
-</p>
-
-<span class="tag">MEDIAFIRE</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/4wiz910g8qya5bu/Axe%252B_1.21.11.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-</div>
-</section>
-
-
-<!-- ================= OVERLAYE ================= -->
-
-<section id="overlays" class="section">
-
-<h2 class="page-title">Overlaye</h2>
-
-<p class="page-description">
-    Overlaye oraz dodatki wizualne do Minecraft.
-</p>
-
-<div class="grid">
-
-<!-- 01 -->
-
-<div class="card">
-
-<div class="card-number">01 / OVERLAY</div>
-
-<h3>No Block Particles</h3>
-
-<p>
-    Overlay eliminujący niepotrzebne
-    particle bloków.
-</p>
-
-<span class="tag">CURSEFORGE</span>
-
-<a
-class="download"
-href="https://www.curseforge.com/minecraft/texture-packs/no-block-particles"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 02 -->
-
-<div class="card">
-
-<div class="card-number">02 / OVERLAY</div>
-
-<h3>Particle Gwiazdy</h3>
-
-<p>
-    Overlay który zmienia krytyczne uderzenia na gwiazdki.
-</p>
-
-<span class="tag">ZIP</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/2mkm9b0nps0x7bj/particle_gwiazdy.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 03 -->
-
-<div class="card">
-
-<div class="card-number">03 / OVERLAY</div>
-
-<h3>No More Bobber</h3>
-
-<p>
-    Overlay usuwający efekt wędki.
-</p>
-
-<span class="tag">MEDIAFIRE</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/folder/jl24uca7vemcd/No+More+Bobber"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 04 -->
-
-<div class="card">
-
-<div class="card-number">04 / OVERLAY</div>
-
-<h3>Duże Perły</h3>
-
-<p>
-    Overlay zmieniający wygląd pereł Endu.
-</p>
-
-<span class="tag">MEDIAFIRE</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/folder/0a7f3bqg2rvjg/duże+perły"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-
-<!-- 05 -->
-
-<div class="card">
-
-<div class="card-number">05 / OVERLAY</div>
-
-<h3>Low Shield</h3>
-
-<p>
-    Overlay zmniejszający tarczę widoczną podczas trzymania jej w ręce.
-</p>
-
-<span class="tag">ZIP</span>
-
-<a
-class="download"
-href="https://www.mediafire.com/file/kzifhrqiyf95e9y/Low_Shield.zip/file"
-target="_blank"
-rel="noopener">
-    POBIERZ
-</a>
-
-</div>
-
-</div>
-</section>
-
-
-<!-- ================= INFORMACJE ================= -->
-
-<section id="info" class="section">
-
-<h2 class="page-title">Informacje</h2>
-
-<p class="page-description">
-    Kilka informacji o stronie Daneshi Mods.
-</p>
-
-<div class="info">
-
-<strong>DANESHI MODS</strong><br>
-
-Strona zawiera modyfikacje, texturepacki oraz overlaye
-przydatne podczas gry w Minecraft PvP.
-
-<br><br>
-
-<strong>Pobieranie:</strong><br>
-
-Kliknij przycisk POBIERZ przy wybranym elemencie.
-Zostaniesz przekierowany na stronę pobierania.
-
-<br><br>
-
-<strong>Aktualizacje:</strong><br>
-
-Lista plików może być aktualizowana wraz z dodawaniem
-nowych modyfikacji i paczek.
-
-</div>
-
-</section>
-
 </main>
 
-
 <footer>
-    DANESHI MODS © 2026
+  <div class="container">
+    <strong>DANESHI MODS</strong>
+    <p style="margin-top:10px">Mody, texturepacki i overlaye do Minecraft PvP.</p>
+    <p style="margin-top:10px"><a href="https://discord.gg/jK2cMzbD3d" target="_blank" rel="noopener" style="color:#7983f5;font-weight:600">💬 Nasz Discord</a></p>
+    <p style="margin-top:6px;font-size:12.5px;opacity:.75">Strona nie jest powiązana z Mojang Studios ani Microsoft. Minecraft jest znakiem towarowym Mojang. © 2026 Daneshi Mods</p>
+  </div>
 </footer>
-
+<div id="toast" role="status"></div>
 
 <script>
+/* =========================================================
+   KONFIGURACJA PLIKÓW
+   ---------------------------------------------------------
+   file   – nazwa pliku w folderze  downloads/  (bezpośrednie pobieranie)
+   mirror – link zapasowy (MediaFire / CurseForge) – używany,
+            gdy pliku nie ma jeszcze w folderze downloads/
+   img    – zrzut ekranu w folderze  img/  (jeśli brak – pojawia się
+            automatycznie wygenerowana kolorowa miniatura)
+   ========================================================= */
+const DOWNLOAD_DIR = "downloads/";
+const IMG_DIR = "img/";
 
-function showSection(sectionId, button) {
+const ITEMS = [
+ /* ---------------- MODY ---------------- */
+ {cat:"mods", name:"Mody 1.21.1", icon:"⚙️", tag:"ZIP", ver:"1.21.1", file:"Mody_1.21.1.zip", img:"mody-1-21-1.jpg",
+  mirror:"https://www.mediafire.com/file/orbys9f2gw8q55z/Mody_1.21.1.zip/file",
+  desc:"Kompletna paczka modyfikacji przygotowana pod Minecraft 1.21.1. Zawiera zestaw dodatków, które poprawiają komfort gry na serwerach PvP – wystarczy rozpakować i wrzucić do folderu mods.",
+  feat:["Gotowy zestaw – bez szukania pojedynczych modów","Dopasowana do wersji 1.21.1","Instalacja w minutę"]},
+ {cat:"mods", name:"Mody 1.21.11 v2", icon:"🚀", tag:"ZIP · v2", ver:"1.21.11", file:"mody_1.21.11_v2.zip", img:"mody-1-21-11.jpg",
+  mirror:"https://www.mediafire.com/file/tk5m38vfvfif8x3/mody_1.21.11_v2.zip/file",
+  desc:"Zaktualizowana, druga wersja paczki modów do Minecraft 1.21.11. Nowsza zawartość i poprawki względem poprzedniej edycji – to najlepszy wybór, jeśli grasz na najnowszej wersji gry.",
+  feat:["Wersja v2 – zaktualizowana zawartość","Dopasowana do wersji 1.21.11","Najświeższa paczka na stronie"]},
 
-    document.querySelectorAll('.section').forEach(section => {
-        section.classList.remove('active');
-    });
+ /* ---------------- TEXTUREPACKI ---------------- */
+ {cat:"packs", name:"Macias TxT", icon:"💥", tag:"ZIP", ver:"PvP", file:"Macias_TxT.zip", img:"macias-txt.jpg",
+  mirror:"https://www.mediafire.com/file/pjbxpfoqt6ie7qj/%C2%A7l%C2%A7cMacias_TxT.zip/file",
+  desc:"Texturepack o anarchicznym klimacie – wyrazisty, nietypowy i mocno wyróżniający się na tle klasycznych paczek. Dla graczy, którzy chcą grać po swojemu.",
+  feat:["Anarchiczne tekstury","Wyrazisty, rozpoznawalny styl","Idealny do PvP"]},
+ {cat:"packs", name:"Daneshi TxT", icon:"⭐", tag:"ZIP", ver:"PvP", file:"Daneshi_TxT.zip", img:"daneshi-txt.jpg",
+  mirror:"https://www.mediafire.com/file/umyptn8gcgtdty7/%21%21_%C2%A7l%C2%A75Daneshi.zip/file",
+  desc:"Autorski texturepack strony – zwykły, czytelny pack z lekko zmienionymi teksturami. Zachowuje wygląd znany z podstawowej gry, ale poprawia widoczność tam, gdzie to ważne.",
+  feat:["Zbliżony do vanilla","Lekko zmienione tekstury","Czytelny i przyjemny dla oka"]},
+ {cat:"packs", name:"Coldified 200k", icon:"🧊", tag:"PACK", ver:"Top 3 świata", file:"coldified_200k_1.zip", img:"coldified-200k.jpg",
+  mirror:"https://www.mediafire.com/file/xir5gn6e5uaznuz/coldified_200k_1.zip/file",
+  desc:"Texturepack gracza, który należy do światowej topki PvP (top 3 świata). Używany przez osoby, które chcą grać na tym samym ustawieniu wizualnym co zawodowcy.",
+  feat:["Pack gracza z top 3 świata","Sprawdzony w wysokiej rangi walkach","Wersja 200k"]},
+ {cat:"packs", name:"Janek Pack", icon:"🇵🇱", tag:"ZIP", ver:"Top 5 świata", file:"janek_pack_guwno.zip", img:"janek-pack.jpg",
+  mirror:"https://www.mediafire.com/file/osoi6gfxqay147h/janek_pack_guwno.zip/file",
+  desc:"Texturepack naszego rodaka, który jest w piątce najlepszych graczy Minecraft PvP na świecie. Dla fanów polskiej sceny i wszystkich, którzy chcą poczuć się jak on podczas walki.",
+  feat:["Pack polskiego gracza z top 5 świata","Pod PvP","Polski akcent"]},
+ {cat:"packs", name:"Bare Bones", icon:"🦴", tag:"PACK", ver:"1.21.11", file:"Bare_Bones_1.21.11.zip", img:"bare-bones.jpg",
+  mirror:"https://www.mediafire.com/file/aqj7zftazjmjb08/Bare_Bones_1.21.11.zip/file",
+  desc:"Popularny, minimalistyczny texturepack, który nadaje grze czysty, kolorowy wygląd znany z zwiastunów Minecrafta. Lekki, przejrzysty i świetny jako baza pod overlaye.",
+  feat:["Styl jak z trailerów Minecrafta","Czysty, kolorowy wygląd","Wersja 1.21.11"]},
+ {cat:"packs", name:"Swight x Default", icon:"🗡️", tag:"PACK", ver:"1.21.11", file:"Swight_x_Default.zip", img:"swight-default.jpg",
+  mirror:"https://www.mediafire.com/file/4wiz910g8qya5bu/Axe%252B_1.21.11.zip/file",
+  desc:"Połączenie stylu Swight z domyślnymi teksturami gry. Znajomy wygląd vanilla z poprawkami, które ułatwiają walkę.",
+  feat:["Bazuje na domyślnych teksturach","Poprawki pod PvP","Wersja 1.21.11"]},
 
-    document.getElementById(sectionId).classList.add('active');
+ /* ---------------- OVERLAYE ---------------- */
+ {cat:"overlays", name:"No Block Particles", icon:"🚫", tag:"CURSEFORGE", ver:"1.8+", file:"No_Block_Particles.zip", img:"no-block-particles.jpg",
+  mirror:"https://www.curseforge.com/minecraft/texture-packs/no-block-particles",
+  desc:"Usuwa większość cząsteczek bloków, które zasłaniają widok podczas walki i kopania. Czystszy ekran i często wyższy FPS.",
+  feat:["Usuwa particle bloków","Działa z większością packów","Mniej bałaganu na ekranie"]},
+ {cat:"overlays", name:"Particle Gwiazdy", icon:"✨", tag:"ZIP", ver:"Overlay", file:"particle_gwiazdy.zip", img:"particle-gwiazdy.jpg",
+  mirror:"https://www.mediafire.com/file/2mkm9b0nps0x7bj/particle_gwiazdy.zip/file",
+  desc:"Zamienia efekt trafień krytycznych na małe gwiazdki. Wygląda świetnie i od razu widać, kiedy uderzenie było krytyczne.",
+  feat:["Krytyki jako gwiazdki","Lepsza czytelność trafień","Efektowny wygląd"]},
+ {cat:"overlays", name:"No More Bobber", icon:"🎣", tag:"FOLDER", ver:"Overlay", file:"No_More_Bobber.zip", img:"no-more-bobber.jpg",
+  mirror:"https://www.mediafire.com/folder/jl24uca7vemcd/No+More+Bobber",
+  desc:"Usuwa spławik i efekt wędki, który potrafi przeszkadzać w trakcie walki. Wędka zostaje, ale nie zasłania już widoku.",
+  feat:["Bez efektu wędki","Czystsze pole widzenia","Folder z wariantami na MediaFire"]},
+ {cat:"overlays", name:"Duże Perły", icon:"🟣", tag:"FOLDER", ver:"Overlay", file:"Duze_Perly.zip", img:"duze-perly.jpg",
+  mirror:"https://www.mediafire.com/folder/0a7f3bqg2rvjg/duże+perły",
+  desc:"Zmienia wygląd pereł Endu na większe, dzięki czemu łatwiej je zauważyć w locie i w ekwipunku.",
+  feat:["Większe perły Endu","Łatwiej je dostrzec","Folder z wariantami na MediaFire"]},
+ {cat:"overlays", name:"Low Shield", icon:"🛡️", tag:"ZIP", ver:"Overlay", file:"Low_Shield.zip", img:"low-shield.jpg",
+  mirror:"https://www.mediafire.com/file/kzifhrqiyf95e9y/Low_Shield.zip/file",
+  desc:"Zmniejsza tarczę widoczną w ręce, żeby nie zasłaniała połowy ekranu. Pełna kontrola nad tym, co dzieje się przed Tobą.",
+  feat:["Mniejsza tarcza w ręce","Lepsza widoczność przeciwnika","Idealny do walki z tarczą"]}
+];
 
-    document.querySelectorAll('.nav-links button').forEach(btn => {
-        btn.classList.remove('active');
-    });
+/* ------------------- POMOCNICZE ------------------- */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const hue = str => [...str].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7) % 360;
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    if (button) {
-        button.classList.add('active');
-    } else {
-        const buttons = document.querySelectorAll('.nav-links button');
-
-        buttons.forEach(btn => {
-            if (btn.getAttribute('onclick')?.includes("'" + sectionId + "'")) {
-                btn.classList.add('active');
-            }
-        });
-    }
-
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 3600);
 }
 
-</script>
+/* ------------------- RENDER KART ------------------- */
+function card(it, i){
+  const h = hue(it.name);
+  const ph = `<div class="ph" style="background-color:hsl(${h} 55% 32%);background-image:linear-gradient(135deg,hsl(${h} 70% 45% / .9),hsl(${(h+60)%360} 65% 28% / .95)),linear-gradient(rgba(0,0,0,.15) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.15) 2px,transparent 2px);background-size:auto,24px 24px,24px 24px">${it.icon}<em>${esc(it.name.toUpperCase())}</em></div>`;
+  return `
+  <article class="card" data-name="${esc((it.name+' '+it.desc+' '+it.ver).toLowerCase())}">
+    <div class="thumb">
+      <span class="num">${String(i+1).padStart(2,'0')}</span>
+      <img src="${IMG_DIR}${it.img}" alt="${esc(it.name)} – podgląd" loading="lazy" data-ph='${ph.replace(/'/g,"&#39;")}'>
+    </div>
+    <div class="body">
+      <div class="meta"><span class="tag">${esc(it.tag)}</span><span class="tag v">${esc(it.ver)}</span></div>
+      <h3>${esc(it.name)}</h3>
+      <p>${esc(it.desc)}</p>
+      <ul class="feat">${it.feat.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      <div class="actions">
+        <button class="btn dl" data-id="${ITEMS.indexOf(it)}">⬇ Pobierz</button>
+        <a class="alt" href="${esc(it.mirror)}" target="_blank" rel="noopener" title="Otwórz źródło zewnętrzne">Źródło ↗</a>
+      </div>
+    </div>
+  </article>`;
+}
 
+function render(){
+  $$('section[data-cat]').forEach(sec=>{
+    const list = ITEMS.filter(x=>x.cat===sec.dataset.cat);
+    $('.grid', sec).innerHTML = list.map(card).join('');
+  });
+  const c = k => ITEMS.filter(x=>x.cat===k).length;
+  $('#countAll').textContent = ITEMS.length;
+  $$('[data-count]').forEach(el=> el.textContent = c(el.dataset.count));
+}
+
+/* Brak zdjęcia → automatyczna miniatura (event "error" nie bąbelkuje, więc capture) */
+document.addEventListener('error', e=>{
+  const img = e.target;
+  if(img.tagName==='IMG' && img.dataset.ph){
+    img.outerHTML = img.dataset.ph;
+  }
+}, true);
+
+/* ------------------- BEZPOŚREDNIE POBIERANIE ------------------- */
+document.addEventListener('click', async e=>{
+  const btn = e.target.closest('.dl'); if(!btn) return;
+  const it = ITEMS[btn.dataset.id];
+  btn.classList.add('busy'); const old = btn.textContent; btn.textContent = '⏳ Przygotowuję…';
+  try{
+    const url = DOWNLOAD_DIR + it.file;
+    const r = await fetch(url, {method:'HEAD', cache:'no-store'});
+    if(!r.ok) throw new Error('404');
+    const a = document.createElement('a');
+    a.href = url; a.download = it.file;      // atrybut download = pobranie bez przekierowania
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('✅ Pobieranie rozpoczęte: ' + it.name);
+  }catch(_){
+    toast('ℹ️ Pliku nie ma jeszcze na serwerze – otwieram źródło zapasowe.');
+    window.open(it.mirror, '_blank', 'noopener');
+  }finally{
+    setTimeout(()=>{btn.classList.remove('busy'); btn.textContent = old;}, 1200);
+  }
+});
+
+/* ------------------- ZAKŁADKI ------------------- */
+function showTab(id){
+  $$('.tab').forEach(el=>el.classList.toggle('active', el.dataset.tab===id));
+  $$('#tabs button').forEach(b=>b.classList.toggle('active', b.dataset.tab===id));
+  try{localStorage.setItem('dm-tab', id)}catch(_){}
+  scrollTo({top:0, behavior:'smooth'});
+}
+$('#tabs').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) showTab(b.dataset.tab); });
+document.addEventListener('click', e=>{ const g=e.target.closest('[data-go]'); if(g){ e.preventDefault(); showTab(g.dataset.go); } });
+
+/* ------------------- MOTYWY KOLORYSTYCZNE ------------------- */
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  $$('.dot').forEach(d=>d.classList.toggle('active', d.dataset.theme===t));
+  try{localStorage.setItem('dm-theme', t)}catch(_){}
+}
+$$('.dot').forEach(d=>d.addEventListener('click', ()=>setTheme(d.dataset.theme)));
+
+/* ------------------- MOTYW ŚWIĄTECZNY ------------------- */
+const xt = $('#xmasToggle');
+function setXmas(on, save=true){
+  document.documentElement.classList.toggle('xmas', on);
+  xt.checked = on;
+  if(save){ try{localStorage.setItem('dm-xmas', on?'1':'0')}catch(_){} }
+  on ? startSnow() : stopSnow();
+}
+xt.addEventListener('change', ()=> setXmas(xt.checked));
+
+// girlanda
+(function(){
+  const box = $('#lights'), cols = ['#ff3b4a','#ffd23f','#2ecc71','#3aa0ff','#ff7bd5'];
+  const n = Math.ceil(innerWidth/38);
+  for(let i=0;i<n;i++){
+    const b = document.createElement('i'); b.className='bulb';
+    const x = (i/(n-1))*100, sag = Math.sin((i/(n-1))*Math.PI)*0;
+    b.style.left = `calc(${x}% - 5px)`; b.style.top = (10 + Math.abs(Math.sin(i*0.9))*8) + 'px';
+    const c = cols[i%cols.length]; b.style.background = c; b.style.color = c;
+    b.style.animationDelay = (i%5)*0.3 + 's';
+    box.appendChild(b);
+  }
+})();
+
+// odliczanie do Wigilii
+(function(){
+  const now = new Date(), y = now.getFullYear();
+  let eve = new Date(y, 11, 24);
+  if(now > eve) eve = new Date(y+1, 11, 24);
+  const d = Math.ceil((eve - now)/86400000);
+  $('#daysLeft').textContent = d <= 0 ? '🎄 Dziś Wigilia!' : `Do Wigilii zostało ${d} ${d===1?'dzień':'dni'}.`;
+})();
+
+// śnieg
+const cv = $('#snow'), cx = cv.getContext('2d'); let flakes = [], raf = null;
+function sizeSnow(){ cv.width = innerWidth; cv.height = innerHeight; }
+function startSnow(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  sizeSnow();
+  const n = Math.min(140, Math.floor(innerWidth/9));
+  flakes = Array.from({length:n}, ()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.8+.8,s:Math.random()*1+.4,d:Math.random()*Math.PI*2}));
+  cancelAnimationFrame(raf); loop();
+}
+function stopSnow(){ cancelAnimationFrame(raf); cx.clearRect(0,0,cv.width,cv.height); }
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height); cx.fillStyle='rgba(255,255,255,.88)'; cx.beginPath();
+  for(const f of flakes){
+    f.y += f.s; f.d += .012; f.x += Math.sin(f.d)*.6;
+    if(f.y > cv.height+5){ f.y=-5; f.x=Math.random()*cv.width; }
+    cx.moveTo(f.x,f.y); cx.arc(f.x,f.y,f.r,0,Math.PI*2);
+  }
+  cx.fill(); raf = requestAnimationFrame(loop);
+}
+addEventListener('resize', ()=>{ if(document.documentElement.classList.contains('xmas')) startSnow(); });
+
+/* ------------------- LICZNIKI NA STARCIE ------------------- */
+function countUp(){
+  $$('[data-count]').forEach(el=>{
+    const end = +el.textContent, t0 = performance.now();
+    (function step(t){ const p = Math.min(1,(t-t0)/900); el.textContent = Math.round(end*p); if(p<1) requestAnimationFrame(step); })(t0);
+  });
+}
+
+/* ------------------- START ------------------- */
+render();
+let savedTheme = 'ender', savedX = null;
+try{ savedTheme = localStorage.getItem('dm-theme') || 'ender'; savedX = localStorage.getItem('dm-xmas'); }catch(_){}
+setTheme(savedTheme);
+// jeśli użytkownik nie wybrał nic – w grudniu motyw świąteczny włącza się sam
+setXmas(savedX === null ? new Date().getMonth() === 11 : savedX === '1', false);
+countUp();
+</script>
 </body>
 </html>
