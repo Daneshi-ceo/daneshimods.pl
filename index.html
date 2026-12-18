@@ -122,6 +122,7 @@ section{padding:56px 0}
 .thumb{aspect-ratio:16/9;position:relative;overflow:hidden;background:var(--card2)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
 .card:hover .thumb img{transform:scale(1.07)}
+.card:hover .cmpthumb img{transform:none}
 .ph{width:100%;height:100%;display:grid;place-items:center;font-size:54px;position:relative;
   background-image:linear-gradient(rgba(0,0,0,.18) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.18) 2px,transparent 2px);background-size:24px 24px}
 .ph em{position:absolute;bottom:10px;left:14px;font:600 13px 'Fredoka',sans-serif;opacity:.85;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6)}
@@ -140,8 +141,9 @@ section{padding:56px 0}
 .alt:hover{color:var(--text);background:var(--card2)}
 .btn.busy{opacity:.7;pointer-events:none}
 /* porównanie FPS przed / po */
-.cmp{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
-.cmp h4{font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.thumb.cmpthumb{aspect-ratio:auto;background:linear-gradient(160deg,var(--card2),var(--card))}
+.cmp{display:grid;gap:10px;padding:52px 16px 16px}
+.cmp h4{font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .cmp h4 .gain{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
 .cmp figure{display:grid;gap:6px;margin:0}
 .cmp img{width:100%;height:auto;display:block;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;image-rendering:auto}
@@ -407,16 +409,15 @@ function card(it, i){
   const ph = `<div class="ph" style="background-color:hsl(${h} 55% 32%);background-image:linear-gradient(135deg,hsl(${h} 70% 45% / .9),hsl(${(h+60)%360} 65% 28% / .95)),linear-gradient(rgba(0,0,0,.15) 2px,transparent 2px),linear-gradient(90deg,rgba(0,0,0,.15) 2px,transparent 2px);background-size:auto,24px 24px,24px 24px">${it.icon}<em>${esc(it.name.toUpperCase())}</em></div>`;
   return `
   <article class="card" data-name="${esc((it.name+' '+it.desc+' '+it.ver).toLowerCase())}">
-    <div class="thumb">
+    <div class="thumb${it.cmp?' cmpthumb':''}">
       <span class="num">${String(i+1).padStart(2,'0')}</span>
-      <img src="${IMG_DIR}${it.img}" alt="${esc(it.name)} – podgląd" loading="lazy" data-ph='${ph.replace(/'/g,"&#39;")}'>
+      ${it.cmp ? cmpBlock(it.cmp) : `<img src="${IMG_DIR}${it.img}" alt="${esc(it.name)} – podgląd" loading="lazy" data-ph='${ph.replace(/'/g,"&#39;")}'>`}
     </div>
     <div class="body">
       <div class="meta"><span class="tag">${esc(it.tag)}</span><span class="tag v">${esc(it.ver)}</span></div>
       <h3>${esc(it.name)}</h3>
       <p>${esc(it.desc)}</p>
       <ul class="feat">${it.feat.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
-      ${it.cmp?cmpBlock(it.cmp):''}
       <div class="actions">
         <button class="btn dl" data-id="${ITEMS.indexOf(it)}">⬇ Pobierz</button>
         <a class="alt" href="${esc(it.mirror)}" target="_blank" rel="noopener" title="Otwórz źródło zewnętrzne">Źródło ↗</a>
